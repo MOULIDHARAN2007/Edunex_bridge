@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduNex Bridge - Smart Learning Platform</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Chart.js for Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chart.js Datalabels Plugin -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom Styles & Fonts -->
+    <style>
+        /* Import Inter font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Custom gradient text */
+        .text-gradient {
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        /* Custom scrollbar (optional but nice) */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: #2d3748;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2563EB;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #1D4ED8;
+        }
+
+        /* Hero animations */
+        @keyframes pulse-slow {
+          0%, 100% {
+            opacity: 0.3;
+            transform: scale(1);
+          }
+          50% {
+            opacity: 0.1;
+            transform: scale(1.05);
+          }
+        }
+        .animate-pulse-slow {
+          animation: pulse-slow 5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+
+    <!-- Tailwind Dark Mode Configuration -->
+    <script>
+        // Set 'dark' class on <html> based on localStorage or system preference
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200 transition-colors duration-300">
+
+    <!-- =========== HEADER / NAVBAR =========== -->
+    <header class="sticky top-0 z-50 w-full bg-white/90 dark:bg-gray-900/90 backdrop-blur-lg shadow-sm">
+        <nav class="container px-4 py-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between">
+                <!-- Logo -->
+                <a href="#home" class="flex items-center space-x-2">
+                    <div class="flex items-center justify-center p-2 rounded-lg bg-gradient-to-r from-blue-600 to-violet-600">
+                        <i data-lucide="waypoints" class="w-6 h-6 text-white mr-1"></i>
+                        <i data-lucide="book-open" class="w-6 h-6 text-white mr-1"></i>
+                        <i data-lucide="cpu" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <span class="text-2xl font-bold text-gray-900 dark:text-white" data-i18n="appName">EduNex Bridge</span>
+                </a>
+
+                <!-- Desktop Nav -->
+                <div class="items-center hidden space-x-6 lg:flex">
+                    <a href="#home" class="font-medium text-gray-600 transition-all duration-300 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400" data-i18n="nav.home">Home</a>
+                    <a href="#about" class="font-medium text-gray-600 transition-all duration-300 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400" data-i18n="nav.about">About</a>
+                    <a href="#courses" class="font-medium text-gray-600 transition-all duration-300 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400" data-i18n="nav.courses">Courses</a>
+                    <a href="#impact" class="font-medium text-gray-600 transition-all duration-300 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400" data-i18n="nav.impact">Impact</a>
+                    <a href="#admin" class="font-medium text-gray-600 transition-all duration-300 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400" data-i18n="nav.admin">Admin</a>
+                    <a href="#team" class="font-medium text-gray-600 transition-all duration-300 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400" data-i18n="nav.team">Team</a>
+                    <a href="#contact" class="font-medium text-gray-600 transition-all duration-300 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400" data-i18n="nav.contact">Contact</a>
+                </div>
+
+                <!-- Right-side Icons -->
+                <div class="flex items-center space-x-3">
+                    <button id="lang-toggle-btn" class="flex items-center p-2 text-gray-600 transition-all duration-300 rounded-full dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Toggle language">
+                        <i data-lucide="globe" class="w-5 h-5"></i>
+                        <span id="lang-toggle-text" class="ml-1 text-sm font-medium">TA</span>
+                    </button>
+                    <button id="theme-toggle-btn" class="p-2 text-gray-600 transition-all duration-300 rounded-full dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Toggle dark mode">
+                        <span id="theme-icon-sun" class="hidden"><i data-lucide="sun" class="w-5 h-5"></i></span>
+                        <span id="theme-icon-moon" class="hidden"><i data-lucide="moon" class="w-5 h-5"></i></span>
+                    </button>
+                    
+                    <!-- Mobile Menu Button -->
+                    <button id="mobile-menu-btn" class="p-2 text-gray-600 transition-all duration-300 rounded-full dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 lg:hidden" aria-label="Toggle menu">
+                        <i id="mobile-menu-icon-open" data-lucide="menu" class="w-6 h-6"></i>
+                        <i id="mobile-menu-icon-close" data-lucide="x" class="w-6 h-6 hidden"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="hidden absolute top-full left-0 w-full bg-white dark:bg-gray-900 shadow-lg lg:hidden">
+                <div class="flex flex-col p-4 space-y-2">
+                    <a href="#home" class="mobile-nav-link block px-3 py-2 text-base font-medium text-gray-600 rounded-md dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-blue-600 dark:hover:text-blue-400" data-i18n="nav.home">Home</a>
+                    <a href="#about" class="mobile-nav-link block px-3 py-2 text-base font-medium text-gray-600 rounded-md dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-blue-600 dark:hover:text-blue-400" data-i18n="nav.about">About</a>
+                    <a href="#courses" class="mobile-nav-link block px-3 py-2 text-base font-medium text-gray-600 rounded-md dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-blue-600 dark:hover:text-blue-400" data-i18n="nav.courses">Courses</a>
+                    <a href="#impact" class="mobile-nav-link block px-3 py-2 text-base font-medium text-gray-600 rounded-md dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-blue-600 dark:hover:text-blue-400" data-i18n="nav.impact">Impact</a>
+                    <a href="#admin" class="mobile-nav-link block px-3 py-2 text-base font-medium text-gray-600 rounded-md dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-blue-600 dark:hover:text-blue-400" data-i18n="nav.admin">Admin</a>
+                    <a href="#team" class="mobile-nav-link block px-3 py-2 text-base font-medium text-gray-600 rounded-md dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-blue-600 dark:hover:text-blue-400" data-i18n="nav.team">Team</a>
+                    <a href="#contact" class="mobile-nav-link block px-3 py-2 text-base font-medium text-gray-600 rounded-md dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-blue-600 dark:hover:text-blue-400" data-i18n="nav.contact">Contact</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- =========== HERO SECTION =========== -->
+        <section id="home" class="relative w-full pt-20 pb-12 overflow-hidden bg-blue-50 dark:bg-gray-900 md:pt-32 md:pb-24">
+            <div class="absolute top-0 right-0 w-64 h-64 -mt-20 -mr-20 bg-purple-200 rounded-full opacity-30 dark:opacity-20 animate-pulse"></div>
+            <div class="absolute bottom-0 left-0 w-80 h-80 -mb-32 -ml-32 bg-blue-200 rounded-full opacity-30 dark:opacity-20 animate-pulse-slow"></div>
+            
+            <div class="container relative z-10 px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
+                <div class="flex flex-col items-center text-center">
+                    <h1 class="text-4xl font-extrabold leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-5xl md:text-6xl" data-i18n="hero.title">
+                        Connecting Today’s Learners to Tomorrow’s World.
+                    </h1>
+                    <p class="max-w-2xl mt-6 text-lg text-gray-600 dark:text-gray-300 md:text-xl" data-i18n="hero.subtitle">
+                        Our AI-powered platform bridges the gap between traditional learning and digital innovation, providing smart tools for students, teachers, and institutions.
+                    </p>
+                    <div class="flex flex-col justify-center mt-10 space-y-4 sm:flex-row sm:space-y-0 sm:space-x-4">
+                        <a href="#courses" class="inline-block px-8 py-3 text-lg font-semibold text-white transition-all duration-300 rounded-lg shadow-lg bg-gradient-to-r from-blue-600 to-violet-600 hover:shadow-xl hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" data-i18n="hero.ctaGetStarted">
+                            Get Started
+                        </a>
+                        <a href="#about" class="inline-block px-8 py-3 text-lg font-semibold text-blue-600 transition-all duration-300 bg-white rounded-lg shadow-lg dark:bg-gray-800 dark:text-blue-300 dark:hover:bg-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2" data-i18n="hero.ctaExploreCourses">
+                            Explore Courses
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Animated Counters -->
+                <div class="grid grid-cols-2 gap-8 mt-20 md:grid-cols-4 md:mt-32">
+                    <div class="flex flex-col items-center p-4 text-center">
+                        <i data-lucide="users" class="w-10 h-10 mb-2 text-blue-600 dark:text-blue-400"></i>
+                        <span class="animated-counter text-4xl font-bold text-gray-900 dark:text-white" data-target="50000">0+</span>
+                        <span class="text-lg text-gray-600 dark:text-gray-400" data-i18n="hero.users">Active Users</span>
+                    </div>
+                    <div class="flex flex-col items-center p-4 text-center">
+                        <i data-lucide="library" class="w-10 h-10 mb-2 text-blue-600 dark:text-blue-400"></i>
+                        <span class="animated-counter text-4xl font-bold text-gray-900 dark:text-white" data-target="120">0+</span>
+                        <span class="text-lg text-gray-600 dark:text-gray-400" data-i18n="hero.courses">Total Courses</span>
+                    </div>
+                    <div class="flex flex-col items-center p-4 text-center">
+                        <i data-lucide="flag" class="w-10 h-10 mb-2 text-blue-600 dark:text-blue-400"></i>
+                        <span class="animated-counter text-4xl font-bold text-gray-900 dark:text-white" data-target="20">0+</span>
+                        <span class="text-lg text-gray-600 dark:text-gray-400" data-i18n="hero.countries">Countries</span>
+                    </div>
+                    <div class="flex flex-col items-center p-4 text-center">
+                        <i data-lucide="handshake" class="w-10 h-10 mb-2 text-blue-600 dark:text-blue-400"></i>
+                        <span class="animated-counter text-4xl font-bold text-gray-900 dark:text-white" data-target="45">0+</span>
+                        <span class="text-lg text-gray-600 dark:text-gray-400" data-i18n="hero.partners">Partners</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========== ABOUT SECTION =========== -->
+        <section id="about" class="py-20 bg-white dark:bg-gray-800 sm:py-24">
+            <div class="container px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-extrabold text-gray-900 dark:text-white sm:text-4xl" data-i18n="about.title">
+                        About EduNex Bridge
+                    </h2>
+                </div>
+                <div class="grid grid-cols-1 gap-12 mt-16 md:grid-cols-2">
+                    <!-- Mission Card -->
+                    <div class="p-8 transition-all duration-300 transform bg-gray-50 rounded-2xl shadow-lg dark:bg-gray-900/50 hover:shadow-2xl hover:-translate-y-2">
+                        <div class="inline-flex items-center justify-center w-12 h-12 mb-4 text-white bg-blue-600 rounded-full">
+                            <i data-lucide="target" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="mb-3 text-2xl font-bold text-gray-900 dark:text-white" data-i18n="about.missionTitle">
+                            Our Mission
+                        </h3>
+                        <p class="text-lg text-gray-600 dark:text-gray-300" data-i18n="about.missionText">
+                            To empower every learner, everywhere, by providing accessible and personalized AI-driven educational tools that adapt to individual needs.
+                        </p>
+                    </div>
+                    <!-- Vision Card -->
+                    <div class="p-8 transition-all duration-300 transform bg-gray-50 rounded-2xl shadow-lg dark:bg-gray-900/50 hover:shadow-2xl hover:-translate-y-2">
+                        <div class="inline-flex items-center justify-center w-12 h-12 mb-4 text-white bg-violet-600 rounded-full">
+                            <i data-lucide="eye" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="mb-3 text-2xl font-bold text-gray-900 dark:text-white" data-i18n="about.visionTitle">
+                            Our Vision
+                        </h3>
+                        <p class="text-lg text-gray-600 dark:text-gray-300" data-i18n="about.visionText">
+                            To build a seamless digital bridge between learning and innovation, creating a global community of lifelong learners prepared for the future.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========== COURSES SECTION =========== -->
+        <section id="courses" class="py-20 bg-gray-50 dark:bg-gray-900 sm:py-24">
+            <div class="container px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-extrabold text-gray-900 dark:text-white sm:text-4xl" data-i18n="courses.title">
+                        Explore Our Study Materials
+                    </h2>
+                </div>
+                
+                <!-- Filters and Search -->
+                <div class="flex flex-col gap-4 my-12 md:flex-row md:justify-between">
+                    <div class="relative flex-1 md:max-w-md">
+                        <input
+                            type="text"
+                            id="course-search-input"
+                            data-i18n-placeholder="courses.searchPlaceholder"
+                            placeholder="Search for courses..."
+                            class="w-full px-4 py-3 pl-10 text-gray-900 border border-gray-300 rounded-lg dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                        <i data-lucide="search" class="absolute w-5 h-5 text-gray-400 left-3 top-1/2 -translate-y-1/2"></i>
+                    </div>
+                    <div class="relative flex-1 md:max-w-xs">
+                        <select
+                            id="course-category-filter"
+                            class="w-full px-4 py-3 pr-10 text-gray-900 border border-gray-300 rounded-lg appearance-none dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        >
+                            <option value="all" data-i18n="courses.filterAll">All Categories</option>
+                            <option value="AI" data-i18n="courses.filterAI">Artificial Intelligence</option>
+                            <option value="DS" data-i18n="courses.filterDS">Data Science</option>
+                            <option value="Web" data-i18n="courses.filterWeb">Web Development</option>
+                            <option value="ARVR" data-i18n="courses.filterARVR">AR/VR</option>
+                        </select>
+                        <i data-lucide="filter" class="absolute w-5 h-5 text-gray-400 right-3 top-1/2 -translate-y-1/2"></i>
+                    </div>
+                </div>
+
+                <!-- Course Grid -->
+                <div id="course-grid" class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                    <!-- Course cards will be injected by JS, but we can hardcode them for static display -->
+                    <div class="course-card overflow-hidden bg-white rounded-lg shadow-lg dark:bg-gray-800 transition-all duration-300 hover:shadow-xl hover:-translate-y-1" data-category="AI">
+                        <img src="https://placehold.co/600x400/2563EB/FFFFFF?text=AI" alt="AI Fundamentals" class="object-cover w-full h-48">
+                        <div class="p-6">
+                            <span class="course-category-label inline-block px-3 py-1 mb-2 text-sm font-semibold text-blue-800 bg-blue-100 rounded-full dark:bg-blue-900 dark:text-blue-200" data-i18n="courses.filterAI">Artificial Intelligence</span>
+                            <h3 class="course-title mb-2 text-xl font-bold text-gray-900 dark:text-white">AI Fundamentals</h3>
+                            <p class="mb-4 text-gray-600 dark:text-gray-400">Explore the core concepts of Artificial Intelligence and machine learning.</p>
+                            <div class="flex space-x-2">
+                                <button class="flex-1 px-4 py-2 font-semibold text-white transition-all duration-300 bg-blue-600 rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" data-i18n="courses.enroll">Enroll Now</button>
+                                <button class="flex-1 px-4 py-2 font-semibold text-blue-600 transition-all duration-300 bg-white border border-blue-600 rounded-lg shadow-md dark:bg-gray-700 dark:text-blue-300 dark:border-blue-400 hover:bg-blue-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" data-i18n="courses.download">Download PDF</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="course-card overflow-hidden bg-white rounded-lg shadow-lg dark:bg-gray-800 transition-all duration-300 hover:shadow-xl hover:-translate-y-1" data-category="DS">
+                        <img src="https://placehold.co/600x400/7C3AED/FFFFFF?text=Data" alt="Data Science Bootcamp" class="object-cover w-full h-48">
+                        <div class="p-6">
+                            <span class="course-category-label inline-block px-3 py-1 mb-2 text-sm font-semibold text-blue-800 bg-blue-100 rounded-full dark:bg-blue-900 dark:text-blue-200" data-i18n="courses.filterDS">Data Science</span>
+                            <h3 class="course-title mb-2 text-xl font-bold text-gray-900 dark:text-white">Data Science Bootcamp</h3>
+                            <p class="mb-4 text-gray-600 dark:text-gray-400">A comprehensive bootcamp covering Python, Pandas, SQL, and data visualization.</p>
+                            <div class="flex space-x-2">
+                                <button class="flex-1 px-4 py-2 font-semibold text-white transition-all duration-300 bg-blue-600 rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" data-i18n="courses.enroll">Enroll Now</button>
+                                <button class="flex-1 px-4 py-2 font-semibold text-blue-600 transition-all duration-300 bg-white border border-blue-600 rounded-lg shadow-md dark:bg-gray-700 dark:text-blue-300 dark:border-blue-400 hover:bg-blue-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" data-i18n="courses.download">Download PDF</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="course-card overflow-hidden bg-white rounded-lg shadow-lg dark:bg-gray-800 transition-all duration-300 hover:shadow-xl hover:-translate-y-1" data-category="Web">
+                        <img src="https://placehold.co/600x400/2563EB/FFFFFF?text=Web" alt="Full-Stack Web Dev" class="object-cover w-full h-48">
+                        <div class="p-6">
+                            <span class="course-category-label inline-block px-3 py-1 mb-2 text-sm font-semibold text-blue-800 bg-blue-100 rounded-full dark:bg-blue-900 dark:text-blue-200" data-i18n="courses.filterWeb">Web Development</span>
+                            <h3 class="course-title mb-2 text-xl font-bold text-gray-900 dark:text-white">Full-Stack Web Dev</h3>
+                            <p class="mb-4 text-gray-600 dark:text-gray-400">Master front-end and back-end technologies to build complete web applications.</p>
+                            <div class="flex space-x-2">
+                                <button class="flex-1 px-4 py-2 font-semibold text-white transition-all duration-300 bg-blue-600 rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" data-i18n="courses.enroll">Enroll Now</button>
+                                <button class="flex-1 px-4 py-2 font-semibold text-blue-600 transition-all duration-300 bg-white border border-blue-600 rounded-lg shadow-md dark:bg-gray-700 dark:text-blue-300 dark:border-blue-400 hover:bg-blue-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" data-i18n="courses.download">Download PDF</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="course-card overflow-hidden bg-white rounded-lg shadow-lg dark:bg-gray-800 transition-all duration-300 hover:shadow-xl hover:-translate-y-1" data-category="ARVR">
+                        <img src="https://placehold.co/600x400/7C3AED/FFFFFF?text=AR/VR" alt="Intro to AR/VR" class="object-cover w-full h-48">
+                        <div class="p-6">
+                            <span class="course-category-label inline-block px-3 py-1 mb-2 text-sm font-semibold text-blue-800 bg-blue-100 rounded-full dark:bg-blue-900 dark:text-blue-200" data-i18n="courses.filterARVR">AR/VR</span>
+                            <h3 class="course-title mb-2 text-xl font-bold text-gray-900 dark:text-white">Intro to AR/VR</h3>
+                            <p class="mb-4 text-gray-600 dark:text-gray-400">Step into the future and learn to build immersive augmented and virtual reality experiences.</p>
+                            <div class="flex space-x-2">
+                                <button class="flex-1 px-4 py-2 font-semibold text-white transition-all duration-300 bg-blue-600 rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" data-i18n="courses.enroll">Enroll Now</button>
+                                <button class="flex-1 px-4 py-2 font-semibold text-blue-600 transition-all duration-300 bg-white border border-blue-600 rounded-lg shadow-md dark:bg-gray-700 dark:text-blue-300 dark:border-blue-400 hover:bg-blue-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" data-i18n="courses.download">Download PDF</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p id="no-courses-msg" class="hidden mt-8 text-lg text-center text-gray-600 dark:text-gray-400">
+                    No courses found matching your criteria.
+                </p>
+            </div>
+        </section>
+
+        <!-- =========== GLOBAL IMPACT SECTION =========== -->
+        <section id="impact" class="py-20 bg-white dark:bg-gray-800 sm:py-24">
+            <div class="container px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-extrabold text-gray-900 dark:text-white sm:text-4xl" data-i18n="impact.title">
+                        Our Global Impact
+                    </h2>
+                    <p class="max-w-2xl mx-auto mt-4 text-lg text-gray-600 dark:text-gray-300" data-i18n="impact.subtitle">
+                        We are proud to make a difference in education worldwide.
+                    </p>
+                </div>
+
+                <!-- Key Metrics -->
+                <div class="grid grid-cols-1 gap-8 mt-16 text-center md:grid-cols-3">
+                    <div class="p-8 bg-blue-50 dark:bg-blue-900/30 rounded-2xl">
+                        <span class="block text-5xl font-extrabold text-blue-600 dark:text-blue-400">50K+</span>
+                        <span class="mt-2 text-xl font-medium text-gray-700 dark:text-gray-200" data-i18n="impact.learners">Learners Enrolled</span>
+                    </div>
+                    <div class="p-8 bg-violet-50 dark:bg-violet-900/30 rounded-2xl">
+                        <span class="block text-5xl font-extrabold text-violet-600 dark:text-violet-400">120+</span>
+                        <span class="mt-2 text-xl font-medium text-gray-700 dark:text-gray-200" data-i18n="impact.courses">Courses Available</span>
+                    </div>
+                    <div class="p-8 bg-emerald-50 dark:bg-emerald-900/30 rounded-2xl">
+                        <span class="block text-5xl font-extrabold text-emerald-600 dark:text-emerald-400">20+</span>
+                        <span class="mt-2 text-xl font-medium text-gray-700 dark:text-gray-200" data-i18n="impact.countries">Countries Reached</span>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="grid grid-cols-1 gap-12 mt-20 lg:grid-cols-2">
+                    <!-- Learner Growth Chart -->
+                    <div class="p-6 bg-gray-50 rounded-2xl shadow-lg dark:bg-gray-900/50">
+                        <h3 class="mb-6 text-xl font-bold text-gray-900 dark:text-white" data-i18n="impact.learnerGrowth">
+                            Learner Growth (Last 12 Months)
+                        </h3>
+                        <div class="w-full h-80">
+                            <canvas id="learnerGrowthChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Course Distribution Chart -->
+                    <div class="p-6 bg-gray-50 rounded-2xl shadow-lg dark:bg-gray-900/50">
+                        <h3 class="mb-6 text-xl font-bold text-gray-900 dark:text-white" data-i18n="impact.courseDistribution">
+                            Course Distribution
+                        </h3>
+                        <div class="w-full h-80">
+                            <canvas id="courseDistributionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========== ADMIN UPLOAD PANEL =========== -->
+        <section id="admin" class="py-20 bg-gray-50 dark:bg-gray-900 sm:py-24">
+            <div class="container px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
+                <div class="max-w-3xl mx-auto">
+                    <div class="text-center">
+                        <h2 class="text-3xl font-extrabold text-gray-900 dark:text-white sm:text-4xl" data-i18n="admin.title">
+                            Admin Upload Panel
+                        </h2>
+                        <p class="mt-4 text-lg text-gray-600 dark:text-gray-300" data-i18n="admin.subtitle">
+                            Upload new study materials (PDFs, documents, etc.)
+                        </p>
+                    </div>
+
+                    <!-- Dropzone -->
+                    <div
+                        id="dropzone"
+                        class="flex flex-col items-center justify-center p-12 mt-12 border-2 border-dashed rounded-lg cursor-pointer border-gray-300 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-400 bg-white dark:bg-gray-800 transition-all"
+                    >
+                        <i data-lucide="upload" class="w-12 h-12 text-gray-400"></i>
+                        <p class="mt-4 text-lg text-center text-gray-600 dark:text-gray-400" data-i18n="admin.dropzone">
+                            Drag & drop files here, or click to select files
+                        </p>
+                        <input
+                            type="file"
+                            multiple
+                            id="file-input"
+                            class="hidden"
+                        />
+                    </div>
+
+                    <!-- Staged Files Preview -->
+                    <div id="staged-files-container" class="hidden mt-8">
+                        <h4 class="mb-4 text-lg font-semibold text-gray-800 dark:text-gray-200" data-i18n="admin.stagedFiles">Files to upload:</h4>
+                        <div id="staged-files-list" class="space-y-3">
+                            <!-- Staged files appear here -->
+                        </div>
+                    </div>
+
+                    <!-- SUBMIT BUTTON -->
+                    <div class="mt-6 text-center">
+                        <button
+                            id="upload-submit-btn"
+                            disabled
+                            class="inline-flex items-center justify-center px-6 py-3 text-lg font-semibold text-white transition-all duration-300 rounded-lg shadow-lg bg-gradient-to-r from-blue-600 to-violet-600 hover:shadow-xl hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            <i data-lucide="upload" class="w-5 h-5 mr-2"></i>
+                            <span id="upload-btn-text" data-i18n="admin.uploadBtn">Upload Files</span>
+                        </button>
+                    </div>
+
+                    <!-- Uploaded Files List -->
+                    <div class="mt-12">
+                        <h3 class="mb-6 text-xl font-bold text-gray-900 dark:text-white" data-i18n="admin.uploadedFiles">
+                            Uploaded Files
+                        </h3>
+                        <div id="uploaded-files-list" class="space-y-4">
+                            <p id="no-files-msg" class="text-center text-gray-500 dark:text-gray-400" data-i18n="admin.noFiles">
+                                No files uploaded yet.
+                            </p>
+                            <!-- Uploaded files appear here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========== TEAM SECTION =========== -->
+        <section id="team" class="py-20 bg-white dark:bg-gray-800 sm:py-24">
+            <div class="container px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-extrabold text-gray-900 dark:text-white sm:text-4xl" data-i18n="team.title">
+                        Meet Our Team
+                    </h2>
+                    <p class="max-w-2xl mx-auto mt-4 text-lg text-gray-600 dark:text-gray-300" data-i18n="team.subtitle">
+                        The innovative minds bridging the future of education.
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-1 gap-8 mt-16 md:grid-cols-2 lg:grid-cols-3">
+                    <!-- Team Member Card -->
+                    <div class="p-6 text-center transition-all duration-300 bg-white rounded-lg shadow-lg dark:bg-gray-800 hover:shadow-xl hover:scale-105">
+                        <img src="https://placehold.co/400x400/EBF4FF/2563EB?text=KN" alt="Kiruthiga Natarajapathi P" class="object-cover w-32 h-32 mx-auto mb-4 rounded-full shadow-md">
+                        <h3 class="mb-1 text-xl font-bold text-gray-900 dark:text-white">Kiruthiga Natarajapathi P</h3>
+                        <p class="mb-2 font-semibold text-blue-600 dark:text-blue-400">Database Manager</p>
+                        <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">Database Manager.</p>
+                        <div class="flex justify-center space-x-4">
+                            <a href="#" class="text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400"><i data-lucide="linkedin" class="w-6 h-6"></i></a>
+                            <a href="#" class="text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400"><i data-lucide="twitter" class="w-6 h-6"></i></a>
+                        </div>
+                    </div>
+                    <!-- Team Member Card -->
+                    <div class="p-6 text-center transition-all duration-300 bg-white rounded-lg shadow-lg dark:bg-gray-800 hover:shadow-xl hover:scale-105">
+                        <img src="https://placehold.co/400x400/F3E8FF/7C3AED?text=MB" alt="Moulidharan B M" class="object-cover w-32 h-32 mx-auto mb-4 rounded-full shadow-md">
+                        <h3 class="mb-1 text-xl font-bold text-gray-900 dark:text-white">Moulidharan B M</h3>
+                        <p class="mb-2 font-semibold text-blue-600 dark:text-blue-400">Head of Technology</p>
+                        <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">Heads AI, AR/VR, and platform technology development.</p>
+                        <div class="flex justify-center space-x-4">
+                            <a href="#" class="text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400"><i data-lucide="linkedin" class="w-6 h-6"></i></a>
+                            <a href="#" class="text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400"><i data-lucide="twitter" class="w-6 h-6"></i></a>
+                        </div>
+                    </div>
+                    <!-- Team Member Card -->
+                    <div class="p-6 text-center transition-all duration-300 bg-white rounded-lg shadow-lg dark:bg-gray-800 hover:shadow-xl hover:scale-105">
+                        <img src="https://placehold.co/400x400/EBF4FF/2563EB?text=EU" alt="Elango U" class="object-cover w-32 h-32 mx-auto mb-4 rounded-full shadow-md">
+                        <h3 class="mb-1 text-xl font-bold text-gray-900 dark:text-white">Elango U</h3>
+                        <p class="mb-2 font-semibold text-blue-600 dark:text-blue-400">COO</p>
+                        <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">Oversees operations and industry partnerships.</p>
+                        <div class="flex justify-center space-x-4">
+                            <a href="#" class="text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400"><i data-lucide="linkedin" class="w-6 h-6"></i></a>
+                            <a href="#" class="text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400"><i data-lucide="twitter" class="w-6 h-6"></i></a>
+                        </div>
+                    </div>
+                    <!-- Team Member Card -->
+                    <div class="p-6 text-center transition-all duration-300 bg-white rounded-lg shadow-lg dark:bg-gray-800 hover:shadow-xl hover:scale-105">
+                        <img src="https://placehold.co/400x400/F3E8FF/7C3AED?text=AR" alt="Aravindh R" class="object-cover w-32 h-32 mx-auto mb-4 rounded-full shadow-md">
+                        <h3 class="mb-1 text-xl font-bold text-gray-900 dark:text-white">Aravindh R</h3>
+                        <p class="mb-2 font-semibold text-blue-600 dark:text-blue-400">CMO</p>
+                        <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">Manages marketing, branding, and global outreach.</p>
+                        <div class="flex justify-center space-x-4">
+                            <a href="#" class="text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400"><i data-lucide="linkedin" class="w-6 h-6"></i></a>
+                            <a href="#" class="text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400"><i data-lucide="twitter" class="w-6 h-6"></i></a>
+                        </div>
+                    </div>
+                    <!-- Team Member Card -->
+                    <div class="p-6 text-center transition-all duration-300 bg-white rounded-lg shadow-lg dark:bg-gray-800 hover:shadow-xl hover:scale-105">
+                        <img src="https://placehold.co/400x400/EBF4FF/2563EB?text=AV" alt="Abinav Vishva s" class="object-cover w-32 h-32 mx-auto mb-4 rounded-full shadow-md">
+                        <h3 class="mb-1 text-xl font-bold text-gray-900 dark:text-white">Abinav Vishva s</h3>
+                        <p class="mb-2 font-semibold text-blue-600 dark:text-blue-400">CFO</p>
+                        <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">Handles finance, budgets, and investments.</p>
+                        <div class="flex justify-center space-x-4">
+                            <a href="#" class="text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400"><i data-lucide="linkedin" class="w-6 h-6"></i></a>
+                            <a href="#" class="text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400"><i data-lucide="twitter" class="w-6 h-6"></i></a>
+                        </div>
+                    </div>
+                    <!-- Team Member Card -->
+                    <div class="p-6 text-center transition-all duration-300 bg-white rounded-lg shadow-lg dark:bg-gray-800 hover:shadow-xl hover:scale-105">
+                        <img src="https://placehold.co/400x400/F3E8FF/7C3AED?text=NS" alt="Nirmalraj S" class="object-cover w-32 h-32 mx-auto mb-4 rounded-full shadow-md">
+                        <h3 class="mb-1 text-xl font-bold text-gray-900 dark:text-white">Nirmalraj S</h3>
+                        <p class="mb-2 font-semibold text-blue-600 dark:text-blue-400">Data Analyst</p>
+                        <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">Drives data insights, metrics, and growth analysis.</p>
+                        <div class="flex justify-center space-x-4">
+                            <a href="#" class="text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400"><i data-lucide="linkedin" class="w-6 h-6"></i></a>
+                            <a href="#" class="text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400"><i data-lucide="twitter" class="w-6 h-6"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========== CONTACT SECTION =========== -->
+        <section id="contact" class="py-20 bg-gray-50 dark:bg-gray-900 sm:py-24">
+            <div class="container px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-extrabold text-gray-900 dark:text-white sm:text-4xl" data-i18n="contact.title">
+                        Get In Touch
+                    </h2>
+                    <p class="max-w-2xl mx-auto mt-4 text-lg text-gray-600 dark:text-gray-300" data-i18n="contact.subtitle">
+                        Have questions or want to partner with us? Send us a message!
+                    </p>
+                </div>
+
+                <div class="max-w-2xl mx-auto mt-16">
+                    <form id="contact-form" class="p-8 space-y-6 bg-white rounded-2xl shadow-xl dark:bg-gray-800">
+                        <div>
+                            <label for="name" class="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300" data-i18n="contact.name">
+                                Your Name
+                            </label>
+                            <input
+                                type="text"
+                                name="name"
+                                id="name"
+                                class="w-full px-4 py-3 text-gray-900 border border-gray-300 rounded-lg dark:border-gray-700 dark:bg-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                required
+                            />
+                        </div>
+                        <div>
+                            <label for="email" class="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300" data-i18n="contact.email">
+                                Your Email
+                            </label>
+                            <input
+                                type="email"
+                                name="email"
+                                id="email"
+                                class="w-full px-4 py-3 text-gray-900 border border-gray-300 rounded-lg dark:border-gray-700 dark:bg-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                required
+                            />
+                        </div>
+                        <div>
+                            <label for="message" class="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300" data-i18n="contact.message">
+                                Your Message
+                            </label>
+                            <textarea
+                                name="message"
+                                id="message"
+                                rows="5"
+                                class="w-full px-4 py-3 text-gray-900 border border-gray-300 rounded-lg dark:border-gray-700 dark:bg-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                required
+                            ></textarea>
+                        </div>
+                        
+                        <!-- Form Status Message -->
+                        <div id="contact-status-success" class="hidden items-center p-4 space-x-3 text-green-700 bg-green-100 rounded-lg dark:bg-green-900 dark:text-green-300">
+                            <i data-lucide="check-circle" class="w-5 h-5"></i>
+                            <p data-i18n="contact.success">Thank you! Your message has been sent successfully.</p>
+                        </div>
+                        <div id="contact-status-error" class="hidden items-center p-4 space-x-3 text-red-700 bg-red-100 rounded-lg dark:bg-red-900 dark:text-red-300">
+                            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                            <p data-i18n="contact.error">Oops! Something went wrong. Please try again.</p>
+                        </div>
+
+                        <div>
+                            <button
+                                type="submit"
+                                id="contact-submit-btn"
+                                class="flex items-center justify-center w-full px-8 py-3 text-lg font-semibold text-white transition-all duration-300 rounded-lg shadow-lg bg-gradient-to-r from-blue-600 to-violet-600 hover:shadow-xl hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                            >
+                                <i data-lucide="send" class="w-5 h-5 mr-2"></i>
+                                <span data-i18n="contact.send">Send Message</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========== FOOTER =========== -->
+    <footer class="py-12 bg-gray-900 dark:bg-gray-950">
+        <div class="container px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
+            <div class="flex flex-col items-center justify-between md:flex-row">
+                <div class="flex items-center mb-6 md:mb-0">
+                    <!-- Logo -->
+                    <a href="#home" class="flex items-center space-x-2">
+                        <div class="flex items-center justify-center p-2 rounded-lg bg-gradient-to-r from-blue-600 to-violet-600">
+                            <i data-lucide="waypoints" class="w-6 h-6 text-white mr-1"></i>
+                            <i data-lucide="book-open" class="w-6 h-6 text-white mr-1"></i>
+                            <i data-lucide="cpu" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <span class="text-2xl font-bold text-white" data-i18n="appName">EduNex Bridge</span>
+                    </a>
+                </div>
+                <div class="flex mb-6 space-x-6 md:mb-0">
+                    <a href="#" class="text-gray-400 hover:text-white"><i data-lucide="twitter" class="w-6 h-6"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white"><i data-lucide="github" class="w-6 h-6"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white"><i data-lucide="linkedin" class="w-6 h-6"></i></a>
+                </div>
+            </div>
+            <div class="pt-8 mt-8 text-center text-gray-400 border-t border-gray-800">
+                <p data-i18n="footer">© 2025 EduNex Bridge | Smart Learning for Everyone.</p>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- =========== JAVASCRIPT =========== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- REGISTER CHART PLUGINS ---
+            if (typeof ChartDataLabels !== 'undefined') {
+                Chart.register(ChartDataLabels);
+            }
+
+            // --- TRANSLATIONS & LANGUAGE ---
+            const translations = {
+                en: {
+                    appName: "EduNex Bridge",
+                    nav: { home: "Home", about: "About", courses: "Courses", impact: "Impact", admin: "Admin", team: "Team", contact: "Contact" },
+                    hero: {
+                        title: "Connecting Today’s Learners to Tomorrow’s World.",
+                        subtitle: "Our AI-powered platform bridges the gap between traditional learning and digital innovation, providing smart tools for students, teachers, and institutions.",
+                        ctaGetStarted: "Get Started",
+                        ctaExploreCourses: "Explore Courses",
+                        users: "Active Users",
+                        courses: "Total Courses",
+                        countries: "Countries",
+                        partners: "Partners",
+                    },
+                    about: {
+                        title: "About EduNex Bridge",
+                        missionTitle: "Our Mission",
+                        missionText: "To empower every learner, everywhere, by providing accessible and personalized AI-driven educational tools that adapt to individual needs.",
+                        visionTitle: "Our Vision",
+                        visionText: "To build a seamless digital bridge between learning and innovation, creating a global community of lifelong learners prepared for the future.",
+                    },
+                    courses: {
+                        title: "Explore Our Study Materials",
+                        searchPlaceholder: "Search for courses...",
+                        filterAll: "All Categories",
+                        filterAI: "Artificial Intelligence",
+                        filterDS: "Data Science",
+                        filterWeb: "Web Development",
+                        filterARVR: "AR/VR",
+                        enroll: "Enroll Now",
+                        download: "Download PDF"
+                    },
+                    impact: {
+                        title: "Our Global Impact",
+                        subtitle: "We are proud to make a difference in education worldwide.",
+                        learners: "Learners Enrolled",
+                        courses: "Courses Available",
+                        countries: "Countries Reached",
+                        learnerGrowth: "Learner Growth (Last 12 Months)",
+                        courseDistribution: "Course Distribution"
+                    },
+                    admin: {
+                        title: "Admin Upload Panel",
+                        subtitle: "Upload new study materials (PDFs, documents, etc.)",
+                        dropzone: "Drag & drop files here, or click to select files",
+                        uploadedFiles: "Uploaded Files",
+                        noFiles: "No files uploaded yet.",
+                        uploadBtn: "Upload Files",
+                        uploadingBtn: "Uploading...",
+                        stagedFiles: "Files to upload:",
+                    },
+                    team: {
+                        title: "Meet Our Team",
+                        subtitle: "The innovative minds bridging the future of education."
+                    },
+                    contact: {
+                        title: "Get In Touch",
+                        subtitle: "Have questions or want to partner with us? Send us a message!",
+                        name: "Your Name",
+                        email: "Your Email",
+                        message: "Your Message",
+                        send: "Send Message",
+                        success: "Thank you! Your message has been sent successfully.",
+                        error: "Oops! Something went wrong. Please try again."
+                    },
+                    footer: "© 2025 EduNex Bridge | Smart Learning for Everyone."
+                },
+                ta: {
+                    appName: "எடுநெக்ஸ் பாலம்",
+                    nav: { home: "முகப்பு", about: "பற்றி", courses: "படிப்புகள்", impact: "தாக்கம்", admin: "நிர்வாகி", team: "குழு", contact: "தொடர்பு" },
+                    hero: {
+                        title: "இன்றைய கற்பவர்களை நாளைய உலகத்துடன் இணைக்கிறோம்.",
+                        subtitle: "எங்கள் AI-இயங்கும் தளம் பாரம்பரிய கற்றலுக்கும் டிஜிட்டல் கண்டுபிடிப்புகளுக்கும் இடையிலான இடைவெளியைக் குறைக்கிறது, மாணவர்கள், ஆசிரியர்கள் மற்றும் நிறுவனங்களுக்கு அறிவார்ந்த கருவிகளை வழங்குகிறது.",
+                        ctaGetStarted: "தொடங்கவும்",
+                        ctaExploreCourses: "படிப்புகளை ஆராயுங்கள்",
+                        users: "செயலில் உள்ள பயனர்கள்",
+                        courses: "மொத்த படிப்புகள்",
+                        countries: "நாடுகள்",
+                        partners: "கூட்டாளர்கள்",
+                    },
+                    about: {
+                        title: "எடுநெக்ஸ் பாலம் பற்றி",
+                        missionTitle: "எங்கள் நோக்கம்",
+                        missionText: "ஒவ்வொரு கற்பவருக்கும், எல்லா இடங்களிலும், தனிப்பட்ட தேவைகளுக்கு ஏற்ப மாற்றியமைக்கக்கூடிய அணுகக்கூடிய மற்றும் தனிப்பயனாக்கப்பட்ட AI-இயங்கும் கல்விக் கருவிகளை வழங்குவதன் மூலம் அவர்களை மேம்படுத்துதல்.",
+                        visionTitle: "எங்கள் பார்வை",
+                        visionText: "கற்றலுக்கும் கண்டுபிடிப்புகளுக்கும் இடையில் ஒரு தடையற்ற டிஜிட்டல் பாலத்தை உருவாக்குதல், எதிர்காலத்திற்குத் தயாரான வாழ்நாள் முழுவதும் கற்பவர்களின் உலகளாவிய சமூகத்தை உருவாக்குதல்.",
+                    },
+                    courses: {
+                        title: "எங்கள் படிப்புப் பொருட்களை ஆராயுங்கள்",
+                        searchPlaceholder: "படிப்புகளைத் தேடுங்கள்...",
+                        filterAll: "அனைத்து வகைகளும்",
+                        filterAI: "செயற்கை நுண்ணறிவு",
+                        filterDS: "தரவு அறிவியல்",
+                        filterWeb: "இணைய மேம்பாடு",
+                        filterARVR: "AR/VR",
+                        enroll: "இப்போது சேரவும்",
+                        download: "PDF பதிவிறக்கவும்"
+                    },
+                    impact: {
+                        title: "எங்கள் உலகளாவிய தாக்கம்",
+                        subtitle: "உலகளவில் கல்வியில் மாற்றத்தை ஏற்படுத்துவதில் நாங்கள் பெருமை கொள்கிறோம்.",
+                        learners: "சேர்க்கப்பட்ட கற்பவர்கள்",
+                        courses: "கிடைக்கும் படிப்புகள்",
+                        countries: "அடையப்பட்ட நாடுகள்",
+                        learnerGrowth: "கற்பவர் வளர்ச்சி (கடைசி 12 மாதங்கள்)",
+                        courseDistribution: "படிப்பு விநியோகம்"
+                    },
+                    admin: {
+                        title: "நிர்வாகி பதிவேற்றப் குழு",
+                        subtitle: "புதிய படிப்புப் பொருட்களைப் பதிவேற்றவும் (PDFகள், ஆவணங்கள், முதலியன)",
+                        dropzone: "கோப்புகளை இங்கே இழுத்து விடுங்கள், அல்லது கோப்புகளைத் தேர்ந்தெடுக்க கிளிக் செய்யவும்",
+                        uploadedFiles: "பதிவேற்றப்பட்ட கோப்புகள்",
+                        noFiles: "இன்னும் கோப்புகள் பதிவேற்றப்படவில்லை.",
+                        uploadBtn: "கோப்புகளைப் பதிவேற்றவும்",
+                        uploadingBtn: "பதிவேற்றுகிறது...",
+                        stagedFiles: "பதிவேற்ற வேண்டிய கோப்புகள்:",
+                    },
+                    team: {
+                        title: "எங்கள் குழுவைச் சந்தியுங்கள்",
+                        subtitle: "கல்வியின் எதிர்காலத்தை இணைக்கும் புதுமையான மனங்கள்."
+                    },
+                    contact: {
+                        title: "தொடர்பில் இருங்கள்",
+                        subtitle: "கேள்விகள் உள்ளதா அல்லது எங்களுடன் கூட்டு சேர விரும்புகிறீர்களா? எங்களுக்கு ஒரு செய்தியை அனுப்புங்கள்!",
+                        name: "உங்கள் பெயர்",
+                        email: "உங்கள் மின்னஞ்சல்",
+                        message: "உங்கள் செய்தி",
+                        send: "செய்தி அனுப்பவும்",
+                        success: "நன்றி! உங்கள் செய்தி வெற்றிகரமாக அனுப்பப்பட்டது.",
+                        error: "ஓ! ஏதோ தவறு நேர்ந்துவிட்டது. மீண்டும் முயற்சிக்கவும்."
+                    },
+                    footer: "© 2025 எடுநெக்ஸ் பாலம் | அனைவருக்கும் έξυπன கற்றல்."
+                }
+            };
+
+            let currentLang = 'en';
+            const langToggleBtn = document.getElementById('lang-toggle-btn');
+            const langToggleText = document.getElementById('lang-toggle-text');
+
+            function updateTextContent() {
+                document.querySelectorAll('[data-i18n]').forEach(el => {
+                    const key = el.getAttribute('data-i18n');
+                    const translation = key.split('.').reduce((obj, k) => (obj || {})[k], translations[currentLang]);
+                    if (translation) {
+                        el.textContent = translation;
+                    }
+                });
+                // Update placeholders
+                document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                    const key = el.getAttribute('data-i18n-placeholder');
+                    const translation = key.split('.').reduce((obj, k) => (obj || {})[k], translations[currentLang]);
+                    if (translation) {
+                        el.placeholder = translation;
+                    }
+                });
+            }
+
+            langToggleBtn.addEventListener('click', () => {
+                currentLang = currentLang === 'en' ? 'ta' : 'en';
+                langToggleText.textContent = currentLang === 'en' ? 'TA' : 'EN';
+                updateTextContent();
+            });
+
+            // --- DARK MODE ---
+            const themeToggleBtn = document.getElementById('theme-toggle-btn');
+            const themeIconSun = document.getElementById('theme-icon-sun');
+            const themeIconMoon = document.getElementById('theme-icon-moon');
+
+            function updateThemeIcons() {
+                if (document.documentElement.classList.contains('dark')) {
+                    themeIconSun.classList.remove('hidden');
+                    themeIconMoon.classList.add('hidden');
+                } else {
+                    themeIconSun.classList.add('hidden');
+                    themeIconMoon.classList.remove('hidden');
+                }
+            }
+
+            themeToggleBtn.addEventListener('click', () => {
+                const isDark = document.documentElement.classList.toggle('dark');
+                localStorage.theme = isDark ? 'dark' : 'light';
+                updateThemeIcons();
+                // We need to re-render charts for dark mode
+                initCharts(); 
+            });
+
+            // --- MOBILE MENU ---
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileMenuIconOpen = document.getElementById('mobile-menu-icon-open');
+            const mobileMenuIconClose = document.getElementById('mobile-menu-icon-close');
+            const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+
+            function toggleMobileMenu() {
+                mobileMenu.classList.toggle('hidden');
+                mobileMenuIconOpen.classList.toggle('hidden');
+                mobileMenuIconClose.classList.toggle('hidden');
+            }
+
+            mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+            mobileNavLinks.forEach(link => {
+                link.addEventListener('click', toggleMobileMenu);
+            });
+
+
+            // --- ANIMATED COUNTERS ---
+            const counters = document.querySelectorAll('.animated-counter');
+            const counterObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const el = entry.target;
+                        const target = +el.getAttribute('data-target');
+                        let count = 0;
+                        const duration = 2000;
+                        const steps = 50;
+                        const increment = Math.ceil(target / steps);
+                        const intervalTime = duration / steps;
+
+                        const timer = setInterval(() => {
+                            count += increment;
+                            if (count >= target) {
+                                count = target;
+                                clearInterval(timer);
+                            }
+                            el.textContent = `${count.toLocaleString()}+`;
+                        }, intervalTime);
+
+                        counterObserver.unobserve(el); // Only animate once
+                    }
+                });
+            }, { threshold: 0.5 });
+
+            counters.forEach(counter => {
+                counterObserver.observe(counter);
+            });
+
+
+            // --- COURSE FILTER & SEARCH ---
+            const searchInput = document.getElementById('course-search-input');
+            const categoryFilter = document.getElementById('course-category-filter');
+            const courseGrid = document.getElementById('course-grid');
+            const courseCards = document.querySelectorAll('.course-card');
+            const noCoursesMsg = document.getElementById('no-courses-msg');
+
+            function filterCourses() {
+                const searchTerm = searchInput.value.toLowerCase();
+                const category = categoryFilter.value;
+                let visibleCount = 0;
+
+                courseCards.forEach(card => {
+                    const title = card.querySelector('.course-title').textContent.toLowerCase();
+                    const cardCategory = card.getAttribute('data-category');
+
+                    const matchesSearch = title.includes(searchTerm);
+                    const matchesCategory = (category === 'all' || cardCategory === category);
+
+                    if (matchesSearch && matchesCategory) {
+                        card.style.display = 'block';
+                        visibleCount++;
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+
+                noCoursesMsg.style.display = visibleCount === 0 ? 'block' : 'none';
+            }
+
+            searchInput.addEventListener('input', filterCourses);
+            categoryFilter.addEventListener('change', filterCourses);
+
+
+            // --- GLOBAL IMPACT CHARTS ---
+            let learnerGrowthChartInstance = null;
+            let courseDistributionChartInstance = null;
+            const impactSection = document.getElementById('impact');
+
+            function initCharts() {
+                const isDark = document.documentElement.classList.contains('dark');
+                const gridColor = isDark ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.1)';
+                const labelColor = isDark ? '#E5E7EB' : '#374151'; // gray-200 or gray-700
+                const legendColor = isDark ? '#D1D5DB' : '#4B5563'; // gray-300 or gray-600
+
+                // Destroy old charts if they exist
+                if (learnerGrowthChartInstance) learnerGrowthChartInstance.destroy();
+                if (courseDistributionChartInstance) courseDistributionChartInstance.destroy();
+
+                // 1. Learner Growth Chart
+                const learnerCtx = document.getElementById('learnerGrowthChart').getContext('2d');
+                learnerGrowthChartInstance = new Chart(learnerCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                        datasets: [{
+                            label: 'Learners',
+                            data: [5000, 8000, 12000, 11000, 15000, 20000, 23000, 28000, 35000, 42000, 48000, 50000],
+                            borderColor: '#2563EB',
+                            backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: { ticks: { color: labelColor }, grid: { color: gridColor } },
+                            y: { ticks: { color: labelColor }, grid: { color: gridColor } }
+                        },
+                        plugins: {
+                            legend: { labels: { color: legendColor } },
+                            tooltip: { titleFont: { size: 14 }, bodyFont: { size: 12 } }
+                        }
+                    }
+                });
+
+                // 2. Course Distribution Chart
+                const courseCtx = document.getElementById('courseDistributionChart').getContext('2d');
+                courseDistributionChartInstance = new Chart(courseCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Artificial Intelligence', 'Data Science', 'Web Development', 'AR/VR'],
+                        datasets: [{
+                            label: 'Course Distribution',
+                            data: [40, 25, 20, 15],
+                            backgroundColor: ['#2563EB', '#7C3AED', '#34D399', '#F59E0B'],
+                            borderColor: isDark ? '#4B5563' : '#FFFFFF',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { 
+                                position: 'bottom',
+                                labels: { color: legendColor } 
+                            },
+                            tooltip: { titleFont: { size: 14 }, bodyFont: { size: 12 } },
+                            // --- ADDED THIS SECTION ---
+                            datalabels: {
+                                formatter: (value, ctx) => {
+                                    return value + '%'; // Display the data value with a % sign
+                                },
+                                color: '#FFFFFF', // White text for contrast
+                                font: {
+                                    weight: 'bold',
+                                    size: 14
+                                }
+                            }
+                            // --- END OF ADDED SECTION ---
+                        }
+                    }
+                });
+            }
+            
+            // Observe chart section to animate
+            const chartObserver = new IntersectionObserver((entries) => {
+                if (entries[0].isIntersecting) {
+                    initCharts();
+                    chartObserver.unobserve(impactSection); // Only init once
+                }
+            }, { threshold: 0.1 });
+            
+            chartObserver.observe(impactSection);
+
+
+            // --- ADMIN UPLOAD PANEL (MOCK) ---
+            const dropzone = document.getElementById('dropzone');
+            const fileInput = document.getElementById('file-input');
+            const stagedFilesContainer = document.getElementById('staged-files-container');
+            const stagedFilesList = document.getElementById('staged-files-list');
+            const uploadSubmitBtn = document.getElementById('upload-submit-btn');
+            const uploadBtnText = document.getElementById('upload-btn-text');
+            const uploadedFilesList = document.getElementById('uploaded-files-list');
+            const noFilesMsg = document.getElementById('no-files-msg');
+            let stagedFiles = [];
+
+            const formatBytes = (bytes, decimals = 2) => {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const dm = decimals < 0 ? 0 : decimals;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+            };
+
+            const addFilesToStagedList = (files) => {
+                Array.from(files).forEach(file => stagedFiles.push(file));
+                updateStagedFilesUI();
+            };
+
+            const updateStagedFilesUI = () => {
+                if (stagedFiles.length > 0) {
+                    stagedFilesContainer.style.display = 'block';
+                    stagedFilesList.innerHTML = '';
+                    stagedFiles.forEach(file => {
+                        stagedFilesList.innerHTML += `
+                            <div class="flex items-center justify-between p-3 bg-gray-100 rounded-lg dark:bg-gray-700">
+                                <span class="text-sm font-medium text-gray-900 dark:text-white truncate">${file.name}</span>
+                                <span class="text-sm text-gray-500 dark:text-gray-400">${formatBytes(file.size)}</span>
+                            </div>
+                        `;
+                    });
+                    uploadSubmitBtn.disabled = false;
+                    uploadBtnText.textContent = `Upload ${stagedFiles.length} File(s)`;
+                } else {
+                    stagedFilesContainer.style.display = 'none';
+                    uploadSubmitBtn.disabled = true;
+                    uploadBtnText.textContent = translations[currentLang].admin.uploadBtn;
+                }
+            };
+
+            dropzone.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', (e) => addFilesToStagedList(e.target.files));
+            dropzone.addEventListener('dragover', (e) => e.preventDefault());
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                addFilesToStagedList(e.dataTransfer.files);
+            });
+
+            uploadSubmitBtn.addEventListener('click', () => {
+                if (stagedFiles.length === 0) return;
+
+                noFilesMsg.style.display = 'none';
+                
+                stagedFiles.forEach(file => {
+                    const fileUrl = URL.createObjectURL(file); // Mock URL
+                    const fileHtml = `
+                        <div class="flex items-center justify-between p-4 bg-white rounded-lg shadow-sm dark:bg-gray-800">
+                            <div class="flex items-center space-x-3">
+                                <i data-lucide="file-text" class="w-6 h-6 text-blue-600 dark:text-blue-400"></i>
+                                <div>
+                                    <p class="font-medium text-gray-900 dark:text-white">${file.name}</p>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">${formatBytes(file.size)}</p>
+                                </div>
+                            </div>
+                            <a
+                                href="${fileUrl}"
+                                download="${file.name}"
+                                class="flex items-center px-3 py-1 text-sm font-medium text-blue-600 transition-all duration-300 bg-blue-100 rounded-full dark:bg-blue-900 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-blue-800"
+                            >
+                                <i data-lucide="download" class="w-4 h-4 mr-1"></i>
+                                Download
+                            </a>
+                        </div>
+                    `;
+                    uploadedFilesList.innerHTML += fileHtml;
+                });
+
+                stagedFiles = [];
+                updateStagedFilesUI();
+                lucide.createIcons(); // Re-render icons
+            });
+
+
+            // --- CONTACT FORM ---
+            const contactForm = document.getElementById('contact-form');
+            const contactSubmitBtn = document.getElementById('contact-submit-btn');
+            const statusSuccess = document.getElementById('contact-status-success');
+            const statusError = document.getElementById('contact-status-error');
+
+            contactForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                contactSubmitBtn.disabled = true;
+                
+                // Reset status
+                statusSuccess.style.display = 'none';
+                statusError.style.display = 'none';
+
+                // Basic validation
+                const name = contactForm.name.value;
+                const email = contactForm.email.value;
+                const message = contactForm.message.value;
+
+                if (!name || !email || !message) {
+                    statusError.style.display = 'flex';
+                    contactSubmitBtn.disabled = false;
+                    return;
+                }
+
+                // Simulate API call
+                setTimeout(() => {
+                    statusSuccess.style.display = 'flex';
+                    contactForm.reset();
+                    contactSubmitBtn.disabled = false;
+
+                    // Hide success message after 3 seconds
+                    setTimeout(() => {
+                        statusSuccess.style.display = 'none';
+                    }, 3000);
+                }, 1500);
+            });
+
+
+            // --- INITIALIZE ---
+            // 1. Set the correct theme icons first
+            updateThemeIcons();
+            // 2. Set the correct language text
+            updateTextContent();
+            // 3. Run the course filter to set the initial state
+            filterCourses(); 
+            
+            // 4. NOW create the icons, after their visibility is set
+            lucide.createIcons();
+
+        });
+    </script>
+</body>
+</html>
